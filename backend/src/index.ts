@@ -46,6 +46,33 @@ app.post('/api/usuarios/registro', async(req: Request, res: Response) => {
   }
 });//escucha y responde al usuario
 
+app.post('/api/usuarios/login', async(req: Request, res:Response) =>{
+  try {
+    const {email, password}=req.body;
+    if(!email || !password){
+      res.status(400).json({mensaje: 'Todos los campos son obligatorios'});
+      return;
+    }
+    const [rows]: any =await pool.query('SELECT * FROM usuarios WHERE email= ?',[email]);
+    if(rows.length==0){
+      res.status(401).json({mensaje: 'Credenciales no validas'});
+      return;
+    }
+    const usuario=rows[0];
+    const passwordValida= await bcrypt.compare(password, usuario.password);
+    if(!passwordValida){
+      res.status(401).json({mensaje:'Credenciales no validas'})
+      return;
+    }
+    res.status(200).json({mensaje:'Bienvenido usuario '+usuario.nombre, usuario:{id: usuario.id,nombre: usuario.nombre, email: usuario.email}});
+
+  } catch (error) {
+    console.error('Error en login'),error;
+    res.status(500).json({mensaje: 'Error en el servidor'});
+  }
+});
+
+
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en http://localhost:${PORT}`);
 });
