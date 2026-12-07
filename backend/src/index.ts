@@ -54,7 +54,7 @@ app.post('/api/usuarios/login', async(req: Request, res:Response) =>{
       return;
     }
     const [rows]: any =await pool.query('SELECT * FROM usuarios WHERE email= ?',[email]);
-    if(rows.length==0){
+    if(rows.length===0){
       res.status(401).json({mensaje: 'Credenciales no validas'});
       return;
     }
