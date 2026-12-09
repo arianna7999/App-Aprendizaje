@@ -33,13 +33,13 @@ app.post('/api/usuarios/registro', async(req: Request, res: Response) => {
     if (!nombre || !email || !password) {
       res.status(400).json({ mensaje: 'Todos los campos son obligatorios' });
       return;
-    } // 👈 Aquí cierra el if
+    } 
 
     const passwordEncriptada = await bcrypt.hash(password, 10);
     await pool.query(
       'INSERT INTO usuarios (nombre, email, password) VALUES (?, ?, ?)',
       [nombre, email, passwordEncriptada]
-    ); // 👈 Aquí cierra pool.query
+    ); 
     res.status(201).json({ mensaje: 'Registro correcto de usuario' }); // 👈 Con .json y comillas
   } catch (error) {
     res.status(500).json({ mensaje: 'Fallo el servidor' });
@@ -72,6 +72,17 @@ app.post('/api/usuarios/login', async(req: Request, res:Response) =>{
   }
 });
 
+app.get('/api/lecciones', async (req: Request, res: Response) => {
+  try {
+    const [rows] = await pool.query(
+      'SELECT * FROM lecciones ORDER BY numero_leccion ASC'
+    );
+    res.status(200).json(rows);
+  } catch (error) {
+    console.error('Error al obtener lecciones:', error);
+    res.status(500).json({mensaje:'Error al obtener las lecciones' });
+  }
+});
 
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en http://localhost:${PORT}`);
