@@ -84,6 +84,28 @@ app.get('/api/lecciones', async (req: Request, res: Response) => {
   }
 });
 
+app.get('/api/lecciones/:id', async (req:Request, res: Response)=>{
+  try {
+    const {id}= req.params;
+    
+    const [rows]: any=await pool.query(
+      'SELECT * FROM lecciones WHERE id= ?', [id]
+    );
+
+    if (rows.length ===0)  {
+        res.status(404).json({mensaje: 'Leccion no encontrada'});
+        return;
+       }
+
+    res.status(200).json(rows[0]);
+    
+  } catch (error) {
+    console.error('Error al obtener la leccion',error);
+    res.status(500).json({mensaje: 'Error al obtener leccion'});
+    
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en http://localhost:${PORT}`);
 });
