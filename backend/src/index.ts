@@ -106,6 +106,29 @@ app.get('/api/lecciones/:id', async (req:Request, res: Response)=>{
   }
 });
 
+app.post('/api/progreso', async(req:Request, res:Response)=>{
+  try {
+    const {usuario_id,leccion_id}=req.body;
+    if(!usuario_id || !leccion_id){
+      res.status(400).json({mensaje:'Falto el usuario o leccion'})
+      return
+    }
+    const [rows]= await pool.query(
+      'INSERT INTO progreso_usuario (usuario_id,leccion_id) VALUES (?,?)',[usuario_id,leccion_id]
+    );
+    res.status(201).json({mensaje:'Progreso guardado con exito'});
+  } catch (error:any) {
+    if(error.code === 'ER_DUP_ENTRY'){
+      res.status(409).json({
+        mensaje: 'Esta leccion ya estaba marcada como completada'
+      });
+      return
+    }
+    console.error('Hubo un error al guardar progreso',error);
+    res.status(500).json({mensaje: 'Hubo un error al guardar progreso'})
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en http://localhost:${PORT}`);
 });
