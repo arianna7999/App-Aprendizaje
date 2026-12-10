@@ -129,6 +129,26 @@ app.post('/api/progreso', async(req:Request, res:Response)=>{
   }
 });
 
+app.get('/api/progreso/:usuario_id', async(req: Request, res:Response)=>{
+try {
+  const {usuario_id}=req.params;
+  const usuarioId=Number(usuario_id);
+  if (!usuario_id || Number.isNaN(usuarioId)) {
+    res.status(400).json({mensaje: 'Id usuario no valido'});
+    return;
+  }
+  const [rows]: any = await pool.query(
+      'SELECT id, usuario_id, leccion_id, completado, fecha_completado FROM progreso_usuario WHERE usuario_id = ?',
+      [usuarioId]
+    );
+    res.status(200).json(rows);
+} catch (error) {
+  console.error('Hubo un error en la consulta del progreso',error)
+  res.status(500).json({mensaje: 'Hubo un error en la consulta del progreso'})
+  
+}
+});
+
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en http://localhost:${PORT}`);
 });
